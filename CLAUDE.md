@@ -22,7 +22,9 @@ website — so they never drift.
 npm run sync            # rebuild data/projects.json (+ npm run check to validate)
 npm run build:portfolio-readme    # rebuild this repo's README vitrine
 ```
-The weekly Action also does this and opens a PR. To publish to the other surfaces:
+There is no scheduled job: sync by hand, in a clone with `gh` signed in. Then run
+`npm run check`, commit, push to Forgejo and merge on Forgejo. Never open or merge a PR
+on GitHub for this repo (see docs/DECISIONS.md D12). To publish to the other surfaces:
 `npm run build:webfolio-v1 -- <site>/data/projects.json` and
 `node tools/adapter-profile-readme.mjs --write <profile-README>`.
 

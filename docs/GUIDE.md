@@ -362,7 +362,7 @@ top-level `roadmap` array into the site JSON).
 
 > **The picture.** §4 updates the **canonical data** (`data/projects.json`). §5 pushes
 > that data **out** to the three surfaces: the live site (5a), this repo's vitrine (5b),
-> and the profile README (5c). 5d is the robot that does 5b for you weekly. Each recipe
+> and the profile README (5c). 5d is the full manual sync of data + vitrine. Each recipe
 > below is numbered with a `✅` so you know it worked.
 
 ### 5a. Publish to the live site (manual — recommended to start)
@@ -421,12 +421,13 @@ npm run build:portfolio-readme
 ```bash
 git diff README.md
 ```
-**Step 2 —** commit & push:
+**Step 2 —** commit on a branch, push to Forgejo and merge there (see §5d):
 ```bash
-git add README.md && git commit -m "docs: refresh portfolio vitrine" && git push
+git checkout -b chore/refresh-vitrine
+git add README.md && git commit -m "docs: refresh portfolio vitrine"
+git push -u forgejo chore/refresh-vitrine
 ```
-The weekly Action (§5d) already runs this and PRs it, so the README stays in sync on its
-own. Pinning has no API — do it once in the GitHub UI: your profile → **Customize your
+Pinning has no API — do it once in the GitHub UI: your profile → **Customize your
 pins** → tick this `portfolio` repo + your best repos.
 
 ---
@@ -455,31 +456,28 @@ git add README.md && git commit -m "docs: refresh featured projects" && git push
 
 ---
 
-### 5d. Automated weekly sync (the hub's own Action)
+### 5d. Manual sync (data + vitrine)
 
-`.github/workflows/sync.yml` runs **Mondays 06:00 UTC** (and on manual dispatch). It
-re-runs `sync` **and** `build:portfolio-readme`, and **opens a PR** if anything changed —
-you just review and merge. So 5b happens on its own; you only do 5a/5c by hand.
+Nothing runs on a schedule. This repo is canonical on **Forgejo**, and a push mirror
+publishes it to GitHub. 🚫 Never open or merge a PR on GitHub for this repo: the mirror
+deletes GitHub-only branches and overwrites GitHub merges (DECISIONS.md D12).
 
-**Trigger it manually** (don't want to wait for Monday):
+**Step 1 —** in a clone with `gh` signed in, regenerate and validate:
 ```bash
-gh workflow run "Sync portfolio"
-gh run watch --repo diogo-costa-silva/portfolio   # follow it live
+cd ~/Developer/Projects/portfolio
+git checkout -b chore/sync-portfolio
+npm run sync
+npm run check
+npm run build:portfolio-readme
+git diff data/projects.json README.md
 ```
-✅ If your GitHub data changed, a PR titled like *"Sync portfolio"* appears on the repo —
-review the diff and merge.
-
-**Private repos / topics:** the default token only reads public repos. To pick up private
-ones reliably, create a fine-grained PAT (read-only `contents` + `metadata`) and store it
-as the repo secret `PORTFOLIO_PAT`:
+**Step 2 —** commit and push to Forgejo:
 ```bash
-gh secret set PORTFOLIO_PAT --repo diogo-costa-silva/portfolio
-# paste the token when prompted
+git add data/projects.json README.md
+git commit -m "chore: sync portfolio data and showcase"
+git push -u forgejo chore/sync-portfolio
 ```
-✅ Confirm it's set:
-```bash
-gh secret list --repo diogo-costa-silva/portfolio   # → PORTFOLIO_PAT  Updated …
-```
+**Step 3 —** merge on Forgejo. The mirror then updates GitHub.
 
 ---
 
@@ -527,9 +525,8 @@ node tools/adapter-profile-readme.mjs --write ~/Developer/Projects/diogo-costa-s
 3. Review `featured`/`weight` so the best work stays on top.
 4. Promote substantial sub-projects out of collection repos into their own repos
    (then tag + enrich) — never fake a card without a repo behind it.
-5. Rotate `PORTFOLIO_PAT` if you set an expiry.
-6. Keep `taxonomy.json` small — resist adding categories (use tags) unless §4f is met.
-7. Review your **pinned repos** (profile → Customize your pins) so the 6 pins match
+5. Keep `taxonomy.json` small — resist adding categories (use tags) unless §4f is met.
+6. Review your **pinned repos** (profile → Customize your pins) so the 6 pins match
    your current best work + the `portfolio` repo.
 
 ---
@@ -545,5 +542,4 @@ node tools/adapter-profile-readme.mjs --write ~/Developer/Projects/diogo-costa-s
 | `tools/sync.mjs` | Merge engine (+ `TAG_ALIASES`) | ⚙ only for tag aliases/logic |
 | `tools/adapter-*.mjs` + `tools/lib.mjs` | Canonical → each surface | ⚙ only when adding a surface |
 | `README.md` | Generated GitHub vitrine (between markers) | 🚫 only the static header/footer |
-| `.github/workflows/sync.yml` | Weekly auto-sync → PR | ⚙ rarely |
 | `docs/` (GUIDE, SCHEMA, CONTRIBUTING) | Docs | ✅ keep current |

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.0] - 2026-12-10
+
+### Changed
+- Sync is now manual: run the npm scripts, push to Forgejo and merge there
+  (`docs/GUIDE.md` §5d, `docs/DECISIONS.md` D12).
+
+### Removed
+- `.github/workflows/sync.yml`, the weekly "Sync portfolio" Action. The Forgejo push
+  mirror would delete its GitHub branches and overwrite PRs merged on GitHub.
+
 ## [1.3.0] - 2026-06-09
 
 Added a public **roadmap / wishlist** of ideas Diogo plans to build but hasn't
