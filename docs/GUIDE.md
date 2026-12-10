@@ -373,7 +373,7 @@ overwritten on every deploy.
 
 **Step 0 — clone the site once** (skip if `~/Developer/Projects/webfolio-v1-vanilla` already exists):
 ```bash
-git clone https://github.com/diogo-costa-silva/webfolio-v1-vanilla ~/Developer/Projects/webfolio-v1-vanilla
+git clone -o forgejo forgejo:diogo/webfolio-v1-vanilla.git ~/Developer/Projects/webfolio-v1-vanilla
 ```
 
 **Step 1 — from the hub, build the site's data file** from the canonical dataset:
@@ -384,21 +384,21 @@ npm run build:webfolio-v1 -- ~/Developer/Projects/webfolio-v1-vanilla/data/proje
 ✅ This overwrites `~/Developer/Projects/webfolio-v1-vanilla/data/projects.json` with the
 site-shaped JSON (it logs the file path + project count).
 
-**Step 2 — commit & push the site repo on a branch:**
+**Step 2 — commit the site repo on a branch and push it to Forgejo:**
 ```bash
 cd ~/Developer/Projects/webfolio-v1-vanilla
 git checkout -b update-projects
 git add data/projects.json
 git commit -m "chore: update projects from portfolio hub"
-git push -u origin update-projects
+git push forgejo update-projects:refs/heads/handoff/update-projects
 ```
+The `handoff/*` name works from every machine (Silverdipe accepts no other).
 
-**Step 3 — open a PR and merge it:**
-```bash
-gh pr create --fill        # or open the link git printed, in the browser
-gh pr merge --squash
-```
-✅ On merge to `main`, `deploy-from-source.yml` runs and publishes to Pages. Watch it:
+**Step 3 — merge on Forgejo:** open the pull request link git printed and merge it there.
+🚫 Never merge on GitHub: the push mirror overwrites GitHub merges.
+
+✅ When the mirror pushes `main` to GitHub, `deploy-from-source.yml` runs and publishes to
+Pages. Watch it:
 ```bash
 gh run watch --repo diogo-costa-silva/webfolio-v1-vanilla
 ```
@@ -425,7 +425,7 @@ git diff README.md
 ```bash
 git checkout -b chore/refresh-vitrine
 git add README.md && git commit -m "docs: refresh portfolio vitrine"
-git push -u forgejo chore/refresh-vitrine
+git push forgejo chore/refresh-vitrine:refs/heads/handoff/refresh-vitrine
 ```
 Pinning has no API — do it once in the GitHub UI: your profile → **Customize your
 pins** → tick this `portfolio` repo + your best repos.
@@ -448,11 +448,16 @@ cd ~/Developer/Projects/portfolio
 node tools/adapter-profile-readme.mjs --write ~/Developer/Projects/diogo-costa-silva/README.md
 ```
 ✅ The text between the two markers is replaced with the featured table.
-**Step 3 —** commit & push the profile repo:
+**Step 3 —** commit the profile repo on a branch and push it to Forgejo:
 ```bash
 cd ~/Developer/Projects/diogo-costa-silva
-git add README.md && git commit -m "docs: refresh featured projects" && git push
+git checkout -b docs/refresh-featured
+git add README.md && git commit -m "docs: refresh featured projects"
+git push forgejo docs/refresh-featured:refs/heads/handoff/refresh-featured
 ```
+**Step 4 —** merge on Forgejo, never on GitHub.
+
+✅ After the mirror pushes `main`, your GitHub profile page shows the new table.
 
 ---
 
@@ -475,7 +480,7 @@ git diff data/projects.json README.md
 ```bash
 git add data/projects.json README.md
 git commit -m "chore: sync portfolio data and showcase"
-git push -u forgejo chore/sync-portfolio
+git push forgejo chore/sync-portfolio:refs/heads/handoff/sync-portfolio
 ```
 **Step 3 —** merge on Forgejo. The mirror then updates GitHub.
 
@@ -498,7 +503,8 @@ npm run sync && npm run check                 # canonical updated + valid
 npm run build:portfolio-readme                          # → this repo's GitHub vitrine
 npm run build:webfolio-v1 -- ~/Developer/Projects/webfolio-v1-vanilla/data/projects.json   # → live site
 node tools/adapter-profile-readme.mjs --write ~/Developer/Projects/diogo-costa-silva/README.md   # → profile featured
-# commit/push each repo; sites auto-deploy. Done.
+# in each repo: commit on a branch, push to forgejo, merge on Forgejo (§5).
+# the mirror pushes main to GitHub and the site deploys. Done.
 ```
 
 ---
